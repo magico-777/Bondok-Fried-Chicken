@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بندق فرايد تشيكن | أحلى طعم في مصر</title>
+  <meta name="description" content="بندق فرايد تشيكن - أحلى طعم فرايد تشيكن في مصر. اطلب اونلاين واستمتع بأشهى الوجبات." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Bebas+Neue&family=Anton&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== CART OVERLAY ========== -->
+  <div class="cart-overlay" id="cartOverlay" aria-hidden="true"></div>
+
+  <!-- ========== CART DRAWER ========== -->
+  <aside class="cart-drawer" id="cartDrawer" role="complementary" aria-label="سلة التسوق">
+    <div class="cart-header">
+      <h2 class="cart-title">🛒 سلتك</h2>
+      <button class="cart-close" id="cartClose" aria-label="إغلاق السلة">✕</button>
+    </div>
+    <div class="cart-branch-badge" id="cartBranchBadge">
+      <span class="branch-icon">📍</span>
+      <span id="cartBranchName">اختر فرع أولاً</span>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <!-- Items injected by JS -->
+      <div class="cart-empty" id="cartEmpty">
+        <div class="cart-empty-icon">🍗</div>
+        <p>سلتك فاضية دلوقتي!</p>
+        <p class="cart-empty-sub">ابدأ بإضافة وجباتك المفضلة</p>
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-totals">
+        <div class="cart-row">
+          <span>المجموع الفرعي</span>
+          <span id="cartSubtotal">0 ج.م</span>
+        </div>
+        <div class="cart-row">
+          <span>رسوم التوصيل</span>
+          <span>مجانًا 🎉</span>
+        </div>
+        <div class="cart-row cart-total-row">
+          <span>الإجمالي</span>
+          <span id="cartTotal">0 ج.م</span>
+        </div>
+      </div>
+      <button class="btn-checkout" id="btnCheckout">
+        <span>إتمام الطلب</span>
+        <span>←</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========== CHECKOUT MODAL ========== -->
+  <div class="modal-overlay" id="checkoutOverlay" aria-hidden="true">
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-label="إتمام الطلب">
+      <button class="modal-close" id="checkoutClose" aria-label="إغلاق">✕</button>
+      <div class="checkout-header">
+        <div class="checkout-logo">🍗</div>
+        <h2>تأكيد طلبك</h2>
+        <p>خطوة وبس وطلبك في طريقه إليك!</p>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary" id="orderSummary">
+        <!-- injected by JS -->
+      </div>
+
+      <!-- Checkout Form -->
+      <form class="checkout-form" id="checkoutForm" novalidate>
+        <div class="form-section-title">بيانات التوصيل</div>
+
+        <div class="form-group">
+          <label for="customerName">الاسم الكامل *</label>
+          <input
+            type="text"
+            id="customerName"
+            name="customer_name"
+            placeholder="اكتب اسمك هنا"
+            required
+            autocomplete="name"
+          />
+          <span class="field-error" id="nameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="customerPhone">رقم الموبايل *</label>
+          <input
+            type="tel"
+            id="customerPhone"
+            name="customer_phone"
+            placeholder="01xxxxxxxxx"
+            required
+            autocomplete="tel"
+            dir="ltr"
+          />
+          <span class="field-error" id="phoneError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="customerAddress">العنوان بالتفصيل *</label>
+          <textarea
+            id="customerAddress"
+            name="delivery_address"
+            placeholder="مثال: شارع الجمهورية، عمارة 5، شقة 12، الدور الثاني"
+            required
+            rows="3"
+          ></textarea>
+          <span class="field-error" id="addressError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="branchSelect">الفرع المختار</label>
+          <input
+            type="text"
+            id="checkoutBranch"
+            name="branch"
+            readonly
+            class="readonly-input"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
+          <textarea
+            id="orderNotes"
+            name="order_notes"
+            placeholder="أي ملاحظات خاصة بطلبك..."
+            rows="2"
+          ></textarea>
+        </div>
+
+        <!-- Hidden field for backend integration (Laravel) -->
+        <input type="hidden" id="orderDataJson" name="order_data" />
+
+        <div class="checkout-total-bar">
+          <span>إجمالي الطلب</span>
+          <span id="checkoutTotal" class="checkout-total-amount">0 ج.م</span>
+        </div>
+
+        <button type="submit" class="btn-confirm">
+          <span id="confirmBtnText">✅ تأكيد الطلب</span>
+        </button>
+      </form>
+
+      <!-- Success State -->
+      <div class="order-success" id="orderSuccess" style="display:none;">
+        <div class="success-anim">🎉</div>
+        <h3>تم استلام طلبك!</h3>
+        <p>شكرًا لك! طلبك قيد التجهيز وهيوصلك قريبًا 🍗🔥</p>
+        <button class="btn-back-home" id="btnBackHome">العودة للمنيو</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOP NAV ========== -->
+  <nav class="top-nav" id="topNav">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="./images/Gemini_Generated_Image_2apd722apd722apd-removebg-preview.png" width="140px" alt="">
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#hero" class="nav-link">الرئيسية</a></li>
+        <li><a href="#menu" class="nav-link">المنيو</a></li>
+        <li><a href="#branches" class="nav-link">الفروع</a></li>
+        <li><a href="#about" class="nav-link">عنا</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="cart-btn" id="cartBtn" aria-label="السلة">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-toggle" id="navToggle" aria-label="القائمة">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-flares">
+      <div class="flare flare-1"></div>
+      <div class="flare flare-2"></div>
+      <div class="flare flare-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">🔥 NEW ITEMS AVAILABLE</div>
+      <h1 class="hero-title">
+        <span class="hero-title-line1">أحلى طعم</span>
+        <span class="hero-title-accent">فرايد تشيكن</span>
+        <span class="hero-title-line3">في مصر 🇪🇬</span>
+      </h1>
+      <p class="hero-subtitle">تشيكن هش ومقرمش، برجر لذيذ، ووجبات عائلية بأسعار تحلو!</p>
+      <div class="hero-cta-group">
+        <a href="#menu" class="btn-primary hero-btn">
+          <span>اطلب دلوقتي</span>
+          <span class="btn-arrow">←</span>
+        </a>
+        <a href="#branches" class="btn-secondary hero-btn">اختر فرعك</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">11</span>
+          <span class="stat-label">فرع</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num">+50</span>
+          <span class="stat-label">صنف</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">طازج</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-chicken-ring"></div>
+      <div class="hero-chicken-glow"></div>
+      <div class="hero-plate"><img src="./images/Gemini_Generated_Image_2apd722apd722apd-removebg-preview.png" alt=""></div>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>اسكرول لتكتشف المنيو</span>
+      <div class="scroll-arrow">↓</div>
+    </div>
+  </section>
+
+  <!-- ========== BRANCH SELECTOR ========== -->
+  <section class="branches-section" id="branches">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">اختر فرعك</h2>
+        <p class="section-sub">وصلنا لكل حتة! ابحث عن أقرب فرع ليك</p>
+      </div>
+      <div class="branches-grid" id="branchesGrid">
+        <!-- Injected by JS -->
+      </div>
+      <div class="selected-branch-bar" id="selectedBranchBar" style="display:none;">
+        <span class="selected-label">الفرع المختار:</span>
+        <span class="selected-name" id="selectedBranchName">—</span>
+        <button class="change-branch-btn" onclick="clearBranch()">تغيير</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MENU SECTION ========== -->
+  <section class="menu-section" id="menu">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">منيونا الكامل</h2>
+        <p class="section-sub">اختار من بين أكثر من 50 صنف شهي</p>
+      </div>
+      <div class="menu-branch-reminder" id="menuBranchReminder">
+        <span>⚠️ اختر فرعك أولاً لإتمام الطلب</span>
+        <a href="#branches" class="reminder-link">اختر فرع</a>
+      </div>
+      <!-- Category Tabs -->
+      <div class="category-tabs" id="categoryTabs" role="tablist">
+        <!-- Injected by JS -->
+      </div>
+      <!-- Menu Grid -->
+      <div class="menu-grid" id="menuGrid">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ABOUT SECTION ========== -->
+  <section class="about-section" id="about">
+    <div class="about-container">
+      <div class="about-text">
+        <div class="about-badge">من نحن</div>
+        <h2 class="about-title">بندق فرايد تشيكن</h2>
+        <p class="about-desc">
+          بندق دجاج هي سلسلة مطاعم مصرية متخصصة في أشهى الدجاج المقلي والمشوي.
+          بنقدم وجبات بجودة عالية وطعم مميز بأسعار تناسب الجميع.
+          من الوجبات الفردية للوجبات العائلية الكبيرة، عندنا كل اللي تحتاجه!
+        </p>
+        <div class="about-features">
+          <div class="feature">
+            <span class="feature-icon">🍗</span>
+            <div>
+              <strong>تشيكن طازج يومياً</strong>
+              <p>نستخدم أجود أنواع الدجاج الطازج في تحضير وجباتنا</p>
+            </div>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">🔥</span>
+            <div>
+              <strong>طبخ مباشر أمامك</strong>
+              <p>كل وجبة بتتحضر طازة وساخنة وقت طلبك</p>
+            </div>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">🚀</span>
+            <div>
+              <strong>توصيل سريع</strong>
+              <p>بنوصلك في أسرع وقت لضمان وصول طلبك ساخنًا</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual">
+        <div class="about-ring"></div>
+        <div class="about-emoji-stack">
+          <span class="ae ae-1">🍗</span>
+          <span class="ae ae-2">🍔</span>
+          <span class="ae ae-3">🌯</span>
+          <span class="ae ae-4">🍟</span>
+          <span class="ae ae-5">🥤</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <span class="footer-logo-icon">🍗</span>
+        <span>بندق فرايد تشيكن</span>
+      </div>
+      <p class="footer-tagline">أحلى طعم فرايد تشيكن في مصر</p>
+      <div class="footer-branches-hint">
+        <strong>11 فرع</strong> في أنحاء مصر
+      </div>
+      <p class="footer-copy">© 2025 Bondok Fried Chicken. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <!-- ========== TOAST NOTIFICATION ========== -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
